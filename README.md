@@ -1,13 +1,60 @@
-Online Bookstore implemented by javaSwing
+# Online BookStore Management System (Java Swing & MySQL)
 
----This Application was implemented using offline XAMPP database.
+A desktop bookstore and library management application built in **Java Swing** with a **MySQL (JDBC)** backend as a university Software Engineering / OOP team project at Helwan University.
 
-• Using MySQL database management system, you can change the host, password, and uri from
-  the ConnectionEstablisher Class in the database package.
+The app separates **Admin** and **Reader/Customer** workflows, letting admins manage inventory (add, edit, delete, and list books) while users sign up, browse available titles, search the catalog, and manage their cart.
 
-• Users are allowed to signup for new accounts freely and added into the database directly,
-  in addition   an admin account can be created to manage the store. So that books could be
-  added or removed.
+## Application Screenshots
 
-• There is no need to create tables in the database, they are automatically created if
-  the connection is established and the writing permission to the database is granted.
+<p align="center">
+  <img src="./01_signin.png" alt="BookStore Sign Up Screen" width="48%" />
+  <img src="./02_admin_dashboard.png" alt="BookStore Admin Dashboard" width="48%" />
+</p>
+<p align="center">
+  <img src="./03_add_book.png" alt="BookStore Add Book Form" width="48%" />
+  <img src="./05_user_window.png" alt="BookStore User Portal" width="48%" />
+</p>
+
+## System Flow & Architecture
+
+```mermaid
+flowchart LR
+    START["SignIn / SignUp (SignIn package)"] --> AUTH{"Role Check (MySQL JDBC)"}
+    AUTH -->|"Admin"| ADMIN["Admin Dashboard (libraryproject.Admin)"]
+    AUTH -->|"Reader / User"| USER["User Window (user.userwindow)"]
+
+    ADMIN --> ADD["Add Book (AddBook)"]
+    ADMIN --> EDIT["Edit Book by ID (edit.idbeforeedit -> edit.editform)"]
+    ADMIN --> DEL["Delete Book (DeleteBook)"]
+    ADMIN --> LIST["Display Books (cart.DisplayBooks)"]
+
+    USER --> SEARCH["Search Catalog (SearchGui / user.searchgui)"]
+    USER --> CART["My Cart & Browse (cart.DisplayBooks)"]
+
+    ADD --> DB[("MySQL DB: libraryproject")]
+    EDIT --> DB
+    DEL --> DB
+    LIST --> DB
+    SEARCH --> DB
+    CART --> DB
+```
+
+## Key Modules (`src/`)
+- **`SignIn/`:** Account registration and login flows (`signUp.java`, `register.java`, `Admin_Register.java`).
+- **`libraryproject/`:** Admin control panel (`Admin.java`, `AddBook.java`, `DeleteBook.java`, `Libraryproject.java`).
+- **`edit/`:** Book lookup and metadata editing screens (`idbeforeedit.java`, `editform.java`).
+- **`cart/` & `user/`:** Reader portal, catalog display, and search windows (`userwindow.java`, `DisplayBooks.java`, `searchgui.java`).
+- **`javaapplication9/database/` & `projectprototype/`:** MySQL JDBC connection handlers and data access helpers (`dataBaseManager.java`, `Connec.java`, `BooksManager.java`, `UsersManger.java`).
+
+## Tech Stack
+- **Language & GUI:** Java (Swing, NetBeans Matisse Forms, `AbsoluteLayout`)
+- **Database:** MySQL + `mysql-connector-java` (JDBC)
+- **Build:** Apache Ant / NetBeans (`dist/Libraryproject.jar`)
+
+## How to Run
+1. Make sure **Java (JDK 8+ / JDK 17)** and **MySQL** are installed, with a local database named `libraryproject`.
+2. Run the prebuilt JAR from the `dist/` directory:
+   ```bash
+   cd dist
+   java -jar Libraryproject.jar
+   ```
